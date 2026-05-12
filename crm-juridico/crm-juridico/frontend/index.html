@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Jurídico</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #185FA5; --blue-dark: #0C447C; --blue-light: #E6F1FB;
+      --teal: #0F6E56; --teal-light: #E1F5EE;
+      --green: #1AAB5E; --green-dark: #128C4A;
+      --amber-light: #FAEEDA; --amber-dark: #633806;
+      --gray-50: #f8f8f7; --gray-100: #f0efeb; --gray-200: #e0dfd9;
+      --gray-500: #888780; --gray-700: #444441; --gray-900: #1a1a19;
+      --border: rgba(0,0,0,0.1); --radius: 10px; --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--gray-50); color: var(--gray-900); min-height: 100vh; }
+
+    /* SIDEBAR */
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: #fff; border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .brand { font-size: 15px; font-weight: 600; color: var(--blue); padding: 0 8px 1rem; border-bottom: 1px solid var(--border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 14px; color: var(--gray-700); cursor: pointer; transition: all .12s; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { background: var(--gray-100); }
+    .nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 500; }
+    .nav-item i { font-size: 18px; }
+
+    /* MAIN */
+    .main { flex: 1; padding: 2rem; overflow-y: auto; max-width: 1100px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-title { font-size: 20px; font-weight: 600; color: var(--gray-900); margin-bottom: 1.5rem; }
+
+    /* METRICS */
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+    .metric-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; box-shadow: var(--shadow); }
+    .metric-card .label { font-size: 12px; color: var(--gray-500); margin-bottom: 4px; }
+    .metric-card .value { font-size: 28px; font-weight: 600; color: var(--gray-900); }
+    .metric-card .sub { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+    /* CARDS */
+    .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+
+    /* INPUTS */
+    input, select, textarea { font-family: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--gray-900); width: 100%; transition: border-color .12s, box-shadow .12s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,.12); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all .12s; white-space: nowrap; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-outline { background: #fff; color: var(--gray-700); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--gray-100); }
+    .btn-danger { background: #fff; color: #A32D2D; border: 1px solid #F09595; }
+    .btn-danger:hover { background: #FCEBEB; }
+    .btn-wa { background: var(--green); color: #fff; text-decoration: none; }
+    .btn-wa:hover { background: var(--green-dark); }
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+
+    /* STATUS BADGES */
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
+    .badge-novo { background: #E6F1FB; color: #0C447C; }
+    .badge-contatado { background: #FAEEDA; color: #633806; }
+    .badge-negociando { background: var(--teal-light); color: var(--teal); }
+    .badge-concluido { background: var(--gray-100); color: var(--gray-700); }
+
+    /* EXTRACTOR */
+    .extract-row { display: flex; gap: 8px; }
+    .extract-row input { flex: 1; }
+    .hint { font-size: 12px; color: var(--gray-500); margin-top: 5px; }
+    .manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .full { grid-column: 1 / -1; }
+    .section-sep { height: 1px; background: var(--border); margin: 1rem 0; }
+
+    /* PREVIEW CONTATOS EXTRAÍDOS */
+    .preview-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .preview-item { display: flex; align-items: center; gap: 12px; background: var(--gray-50); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
+    .preview-info { flex: 1; min-width: 0; }
+    .preview-name { font-size: 14px; font-weight: 500; }
+    .preview-role { font-size: 12px; color: var(--gray-500); }
+
+    /* AVATAR */
+    .avatar { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+    .av-40 { width: 40px; height: 40px; font-size: 14px; }
+    .av-32 { width: 32px; height: 32px; font-size: 11px; }
+    .av-0 { background: #E6F1FB; color: #0C447C; }
+    .av-1 { background: var(--teal-light); color: var(--teal); }
+    .av-2 { background: #EEEDFE; color: #3C3489; }
+    .av-3 { background: var(--amber-light); color: var(--amber-dark); }
+    .av-4 { background: #FAECE7; color: #712B13; }
+
+    /* KANBAN */
+    .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kanban-col { background: var(--gray-100); border-radius: var(--radius); padding: 10px; min-height: 200px; }
+    .kanban-col-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-500); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .k-count { background: #fff; border: 1px solid var(--border); border-radius: 99px; padding: 1px 7px; font-size: 11px; }
+    .kcard { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; cursor: pointer; box-shadow: var(--shadow); transition: border-color .12s; }
+    .kcard:hover { border-color: var(--blue); }
+    .kcard-name { font-size: 13px; font-weight: 500; }
+    .kcard-role { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+    .kcard-proc { font-size: 10px; color: var(--gray-500); font-family: monospace; margin-top: 3px; }
+    .kcard-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+
+    /* TABELA */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-500); padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    td { font-size: 13px; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: var(--gray-50); }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .toolbar input { flex: 1; min-width: 160px; }
+    .toolbar select { width: 160px; }
+
+    /* PERFIL */
+    .profile-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .profile-fields { display: flex; flex-direction: column; gap: 14px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-500); }
+    .field-value { font-size: 14px; color: var(--gray-900); }
+    .status-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .status-btn { padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--gray-700); transition: all .12s; }
+    .status-btn.active { border-width: 2px; }
+    .status-btn[data-s="novo"].active { border-color: #185FA5; color: #185FA5; background: #E6F1FB; }
+    .status-btn[data-s="contatado"].active { border-color: #BA7517; color: #633806; background: var(--amber-light); }
+    .status-btn[data-s="negociando"].active { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+    .status-btn[data-s="concluido"].active { border-color: var(--gray-500); color: var(--gray-700); background: var(--gray-100); }
+    .profile-actions { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* TIMELINE */
+    .timeline { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .tl-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-500); margin-bottom: 10px; }
+    .tl-item { display: flex; gap: 10px; margin-bottom: 10px; }
+    .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); margin-top: 4px; flex-shrink: 0; }
+    .tl-body { font-size: 13px; color: var(--gray-700); }
+    .tl-time { font-size: 11px; color: var(--gray-500); }
+
+    /* TOAST */
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--gray-900); color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 13px; z-index: 9999; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+    #toast.show { opacity: 1; }
+
+    /* LOADING */
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    .spinner-dark { border-color: rgba(0,0,0,.1); border-top-color: var(--blue); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* PROCESS INFO BAR */
+    .proc-info { background: var(--blue-light); border-left: 3px solid var(--blue); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; font-size: 13px; color: #0C447C; margin-bottom: 12px; }
+
+    /* EMPTY STATE */
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--gray-500); }
+    .empty i { font-size: 40px; display: block; margin-bottom: 10px; }
+
+    @media (max-width: 900px) {
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .kanban { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .sidebar { display: none; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .kanban { grid-template-columns: 1fr; }
+      .manual-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand"><i class="ti ti-briefcase"></i>CRM Jurídico</div>
+    <button class="nav-item active" onclick="goPage('extrator')"><i class="ti ti-link"></i>Extrator</button>
+    <button class="nav-item" onclick="goPage('pipeline')"><i class="ti ti-layout-columns"></i>Pipeline</button>
+    <button class="nav-item" onclick="goPage('lista')"><i class="ti ti-users"></i>Contatos</button>
+    <button class="nav-item" onclick="goPage('perfil')"><i class="ti ti-user"></i>Perfil</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- MÉTRICAS (sempre visíveis) -->
+    <div class="metrics">
+      <div class="metric-card"><div class="label">Total</div><div class="value" id="m-total">—</div><div class="sub">contatos no CRM</div></div>
+      <div class="metric-card"><div class="label">Novos</div><div class="value" id="m-novo">—</div><div class="sub">aguardando contato</div></div>
+      <div class="metric-card"><div class="label">Negociando</div><div class="value" id="m-neg">—</div><div class="sub">em andamento</div></div>
+      <div class="metric-card"><div class="label">Concluídos</div><div class="value" id="m-done">—</div><div class="sub">finalizados</div></div>
+    </div>
+
+    <!-- EXTRATOR -->
+    <div class="page active" id="page-extrator">
+      <div class="page-title">Extrair contatos de processo</div>
+      <div class="card">
+        <div class="card-title">Cole o link do processo</div>
+        <div class="extract-row">
+          <input type="url" id="proc-url" placeholder="https://www.jusbrasil.com.br/processos/..." />
+          <button class="btn btn-primary" id="ext-btn" onclick="doExtract()">
+            <i class="ti ti-database-import"></i> Extrair
+          </button>
+        </div>
+        <p class="hint">Suporte: Jusbrasil, TJCE, TJSP, TRT, STJ e demais portais públicos</p>
+        <div id="ext-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Adicionar manualmente</div>
+        <div class="manual-grid">
+          <input type="text" id="mn" placeholder="Nome completo" />
+          <input type="text" id="mr" placeholder="Papel (ex: Advogado)" />
+          <input type="tel" id="mp" placeholder="(85) 99999-9999" class="full" />
+          <input type="text" id="mpr" placeholder="Nº do processo (opcional)" class="full" />
+        </div>
+        <div style="margin-top: 12px">
+          <button class="btn btn-primary" onclick="addManual()">
+            <i class="ti ti-user-plus"></i> Adicionar ao CRM
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="page" id="page-pipeline">
+      <div class="page-title">Pipeline de contatos</div>
+      <div class="kanban" id="kanban-board"></div>
+    </div>
+
+    <!-- LISTA -->
+    <div class="page" id="page-lista">
+      <div class="page-title">Todos os contatos</div>
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" id="search-q" placeholder="Buscar por nome ou processo..." oninput="renderList()" />
+          <select id="filter-st" onchange="renderList()">
+            <option value="">Todos os status</option>
+            <option value="novo">Novo</option>
+            <option value="contatado">Contatado</option>
+            <option value="negociando">Negociando</option>
+            <option value="concluido">Concluído</option>
+          </select>
+          <button class="btn btn-outline" onclick="exportCSV()"><i class="ti ti-download"></i> CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px"></th>
+                <th>Nome</th>
+                <th>Papel</th>
+                <th>Telefone</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="list-body"></tbody>
+          </table>
+        </div>
+        <div id="list-empty" class="empty" style="display:none">
+          <i class="ti ti-users"></i>
+          Nenhum contato encontrado
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="page" id="page-perfil">
+      <div class="page-title">Perfil do contato</div>
+      <div class="card" id="profile-card">
+        <div class="empty"><i class="ti ti-user-search"></i>Selecione um contato na aba Contatos</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────────────
+  // Troque pela URL do seu backend no Railway após publicar:
+  const API = window.location.hostname === 'localhost'
+    ? 'http://localhost:3001'
+    : 'https://SEU-BACKEND.up.railway.app'; // ← altere aqui após o deploy
+
+  // ── ESTADO ──────────────────────────────────────────────
+  let contacts = [];
+  let selectedId = null;
+  const STATUSES = {
+    novo:       { label: 'Novo',       cls: 'badge-novo' },
+    contatado:  { label: 'Contatado',  cls: 'badge-contatado' },
+    negociando: { label: 'Negociando', cls: 'badge-negociando' },
+    concluido:  { label: 'Concluído',  cls: 'badge-concluido' },
+  };
+  const COLS = ['novo', 'contatado', 'negociando', 'concluido'];
+  const AV = ['av-0','av-1','av-2','av-3','av-4'];
+
+  // ── UTILS ───────────────────────────────────────────────
+  function initials(n) {
+    const p = n.trim().split(' ');
+    return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length-1][0]).toUpperCase();
+  }
+  function fmtPhone(r) {
+    const d = r.replace(/\D/g, '');
+    if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+    return r;
+  }
+  function waLink(p) {
+    const d = p.replace(/\D/g, '');
+    return `https://wa.me/${d.length <= 11 ? '55' + d : d}`;
+  }
+  function avClass(i) { return AV[i % AV.length]; }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function now() {
+    const d = new Date();
+    return `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+  }
+  function toast(msg, dur = 2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), dur);
+  }
+
+  // ── API CALLS ───────────────────────────────────────────
+  async function api(method, path, body) {
+    try {
+      const r = await fetch(API + path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return await r.json();
+    } catch (e) {
+      console.error('API error:', e);
+      // Modo offline — dados em memória
+      return null;
+    }
+  }
+
+  async function loadContacts() {
+    const data = await api('GET', '/api/contacts');
+    if (data) contacts = data;
+    updateMetrics();
+  }
+
+  async function loadMetrics() {
+    const data = await api('GET', '/api/metrics');
+    if (data) {
+      document.getElementById('m-total').textContent = data.total;
+      document.getElementById('m-novo').textContent = data.novo;
+      document.getElementById('m-neg').textContent = data.negociando;
+      document.getElementById('m-done').textContent = data.concluido;
+    }
+  }
+
+  function updateMetrics() {
+    document.getElementById('m-total').textContent = contacts.length;
+    document.getElementById('m-novo').textContent = contacts.filter(c => c.status === 'novo').length;
+    document.getElementById('m-neg').textContent = contacts.filter(c => c.status === 'negociando').length;
+    document.getElementById('m-done').textContent = contacts.filter(c => c.status === 'concluido').length;
+  }
+
+  // ── NAVEGAÇÃO ───────────────────────────────────────────
+  function goPage(p) {
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    document.getElementById('page-' + p).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach((b, i) => {
+      b.classList.toggle('active', ['extrator','pipeline','lista','perfil'][i] === p);
+    });
+    if (p === 'pipeline') renderKanban();
+    if (p === 'lista') renderList();
+    if (p === 'perfil' && selectedId) renderProfile(selectedId);
+  }
+
+  // ── EXTRAÇÃO ────────────────────────────────────────────
+  async function doExtract() {
+    const url = document.getElementById('proc-url').value.trim();
+    if (!url) { alert('Cole um link de processo.'); return; }
+
+    const btn = document.getElementById('ext-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Analisando...';
+
+    const result = document.getElementById('ext-result');
+    result.innerHTML = '<div style="padding:12px;color:var(--gray-500);font-size:13px">Acessando o processo, aguarde...</div>';
+
+    const data = await api('POST', '/api/extract', { url });
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-database-import"></i> Extrair';
+
+    if (!data || data.error) {
+      result.innerHTML = `<div style="padding:12px;color:#A32D2D;font-size:13px;background:#FCEBEB;border-radius:6px;margin-top:8px">
+        <strong>Erro:</strong> ${data?.error || 'Não foi possível acessar o link.'}<br>
+        <small>${data?.detail || 'O site pode exigir login ou bloquear acesso externo.'}</small>
+      </div>`;
+      return;
+    }
+
+    if (!data.contacts || data.contacts.length === 0) {
+      result.innerHTML = `<div style="padding:12px;color:#633806;font-size:13px;background:var(--amber-light);border-radius:6px;margin-top:8px">
+        Nenhum contato encontrado. ${data.message || ''}
+      </div>`;
+      return;
+    }
+
+    window._pending = data.contacts;
+
+    result.innerHTML = `
+      <div class="proc-info" style="margin-top:12px">
+        <strong>${data.process_number || 'Processo identificado'}</strong> · ${data.domain || ''} · ${data.contacts.length} contatos encontrados
+      </div>
+      <div class="preview-list" id="preview-list">
+        ${data.contacts.map((c, i) => `
+          <div class="preview-item">
+            <div class="avatar av-40 ${avClass(i)}">${initials(c.name)}</div>
+            <div class="preview-info">
+              <div class="preview-name">${c.name}</div>
+              <div class="preview-role">${c.role}${c.phone ? ' · ' + fmtPhone(c.phone) : ''}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="pbtn-${i}" onclick="importOne(${i})">
+              <i class="ti ti-plus"></i> CRM
+            </button>
+          </div>
+        `).join('')}
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn btn-primary" onclick="importAll()">
+          <i class="ti ti-users-plus"></i> Importar todos (${data.contacts.length})
+        </button>
+      </div>`;
+
+    document.getElementById('proc-url').value = '';
+  }
+
+  async function importOne(i) {
+    const c = window._pending[i];
+    if (!c) return;
+    const id = uid();
+    const contact = { ...c, id, status: 'novo', notes: '', process_number: c.process_number || '' };
+    contacts.push({ ...contact, timeline: [{ text: 'Contato adicionado ao CRM', created_at: now() }] });
+    await api('POST', '/api/contacts', contact);
+    updateMetrics();
+    toast(`${c.name} adicionado!`);
+    const btn = document.getElementById('pbtn-' + i);
+    if (btn) { btn.textContent = '✓ Adicionado'; btn.disabled = true; btn.style.background = '#1AAB5E'; }
+  }
+
+  async function importAll() {
+    if (!window._pending?.length) return;
+    for (const c of window._pending) {
+      const id = uid();
+      const contact = { ...c, id, status: 'novo', notes: '', process_number: c.process_number || '' };
+      contacts.push({ ...contact, timeline: [{ text: 'Contato adicionado ao CRM', created_at: now() }] });
+      await api('POST', '/api/contacts', contact);
+    }
+    updateMetrics();
+    toast(`${window._pending.length} contatos importados!`);
+    window._pending = null;
+    document.getElementById('ext-result').innerHTML = '';
+    goPage('pipeline');
+  }
+
+  async function addManual() {
+    const name = document.getElementById('mn').value.trim();
+    const role = document.getElementById('mr').value.trim() || 'Contato';
+    const phone = document.getElementById('mp').value.trim();
+    const process_number = document.getElementById('mpr').value.trim();
+    if (!name || !phone) { alert('Preencha nome e telefone.'); return; }
+    const id = uid();
+    const contact = { id, name, role, phone, process_number, status: 'novo', notes: '' };
+    contacts.push({ ...contact, timeline: [{ text: 'Contato adicionado ao CRM', created_at: now() }] });
+    await api('POST', '/api/contacts', contact);
+    updateMetrics();
+    toast('Contato adicionado!');
+    ['mn','mr','mp','mpr'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  // ── PIPELINE / KANBAN ───────────────────────────────────
+  function renderKanban() {
+    const board = document.getElementById('kanban-board');
+    const colLabels = { novo: 'Novos', contatado: 'Contatado', negociando: 'Negociando', concluido: 'Concluído' };
+    board.innerHTML = COLS.map(col => {
+      const cards = contacts.filter(c => c.status === col);
+      return `<div class="kanban-col">
+        <div class="kanban-col-title">${colLabels[col]}<span class="k-count">${cards.length}</span></div>
+        ${cards.length === 0 ? '<div style="font-size:12px;color:var(--gray-500);text-align:center;padding:12px">Vazio</div>' :
+          cards.map(c => {
+            const ci = contacts.indexOf(c);
+            return `<div class="kcard" onclick="openContact('${c.id}')">
+              <div class="kcard-name">${c.name}</div>
+              <div class="kcard-role">${c.role}</div>
+              ${c.process_number ? `<div class="kcard-proc">${c.process_number.slice(0,20)}</div>` : ''}
+              <div class="kcard-footer">
+                <div class="avatar av-32 ${avClass(ci)}">${initials(c.name)}</div>
+                <a class="btn btn-wa btn-sm" href="${waLink(c.phone)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+                  <i class="ti ti-brand-whatsapp"></i> Chamar
+                </a>
+              </div>
+            </div>`;
+          }).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  // ── LISTA ────────────────────────────────────────────────
+  function renderList() {
+    const q = (document.getElementById('search-q').value || '').toLowerCase();
+    const sf = document.getElementById('filter-st').value;
+    const filtered = contacts.filter(c => {
+      const match = c.name.toLowerCase().includes(q) || (c.process_number || '').toLowerCase().includes(q) || c.role.toLowerCase().includes(q);
+      return match && (!sf || c.status === sf);
+    });
+    const tbody = document.getElementById('list-body');
+    const empty = document.getElementById('list-empty');
+    if (filtered.length === 0) { tbody.innerHTML = ''; empty.style.display = ''; return; }
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(c => {
+      const ci = contacts.indexOf(c);
+      return `<tr>
+        <td><div class="avatar av-32 ${avClass(ci)}" style="margin:0 auto">${initials(c.name)}</div></td>
+        <td style="font-weight:500">${c.name}</td>
+        <td style="color:var(--gray-500)">${c.role}</td>
+        <td style="font-family:monospace;font-size:12px">${fmtPhone(c.phone)}</td>
+        <td><span class="badge ${STATUSES[c.status].cls}">${STATUSES[c.status].label}</span></td>
+        <td style="display:flex;gap:6px;align-items:center">
+          <a class="btn btn-wa btn-sm" href="${waLink(c.phone)}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i></a>
+          <button class="btn btn-outline btn-sm" onclick="openContact('${c.id}')"><i class="ti ti-user"></i></button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── PERFIL ───────────────────────────────────────────────
+  function openContact(id) {
+    selectedId = id;
+    goPage('perfil');
+  }
+
+  function renderProfile(id) {
+    const c = contacts.find(x => x.id === id);
+    if (!c) return;
+    const ci = contacts.indexOf(c);
+    document.getElementById('profile-card').innerHTML = `
+      <div class="profile-header">
+        <div class="avatar av-40 ${avClass(ci)}" style="width:52px;height:52px;font-size:16px">${initials(c.name)}</div>
+        <div>
+          <div style="font-size:18px;font-weight:600">${c.name}</div>
+          <div style="font-size:13px;color:var(--gray-500)">${c.role}</div>
+          <span class="badge ${STATUSES[c.status].cls}" style="margin-top:5px">${STATUSES[c.status].label}</span>
+        </div>
+      </div>
+      <div class="profile-fields">
+        <div class="field-group">
+          <div class="field-label">Telefone</div>
+          <div class="field-value" style="font-family:monospace">${fmtPhone(c.phone)}</div>
+        </div>
+        ${c.process_number ? `<div class="field-group"><div class="field-label">Processo</div><div class="field-value" style="font-family:monospace">${c.process_number}</div></div>` : ''}
+        <div class="field-group">
+          <div class="field-label">Status</div>
+          <div class="status-btns">
+            ${COLS.map(s => `<button class="status-btn ${c.status===s?'active':''}" data-s="${s}" onclick="changeStatus('${id}','${s}')">${STATUSES[s].label}</button>`).join('')}
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Notas</div>
+          <textarea id="note-field" placeholder="Observações sobre este contato...">${c.notes || ''}</textarea>
+          <div style="margin-top:6px">
+            <button class="btn btn-outline btn-sm" onclick="saveNote('${id}')"><i class="ti ti-device-floppy"></i> Salvar nota</button>
+          </div>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <a class="btn btn-wa" href="${waLink(c.phone)}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i> Abrir WhatsApp</a>
+        <button class="btn btn-danger" onclick="removeContact('${id}')"><i class="ti ti-trash"></i> Remover contato</button>
+      </div>
+      <div class="timeline">
+        <div class="tl-title">Histórico</div>
+        ${(c.timeline || []).slice().reverse().map(t => `
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-body">${t.text}</div><div class="tl-time">${t.created_at || ''}</div></div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  async function changeStatus(id, status) {
+    const c = contacts.find(x => x.id === id);
+    if (!c) return;
+    c.status = status;
+    c.timeline = c.timeline || [];
+    c.timeline.push({ text: `Status alterado para "${STATUSES[status].label}"`, created_at: now() });
+    await api('PATCH', `/api/contacts/${id}/status`, { status });
+    updateMetrics();
+    renderProfile(id);
+    toast('Status atualizado!');
+  }
+
+  async function saveNote(id) {
+    const notes = document.getElementById('note-field').value;
+    const c = contacts.find(x => x.id === id);
+    if (!c) return;
+    c.notes = notes;
+    c.timeline = c.timeline || [];
+    c.timeline.push({ text: 'Nota atualizada', created_at: now() });
+    await api('PATCH', `/api/contacts/${id}/notes`, { notes });
+    toast('Nota salva!');
+  }
+
+  async function removeContact(id) {
+    contacts = contacts.filter(x => x.id !== id);
+    selectedId = null;
+    await api('DELETE', `/api/contacts/${id}`);
+    updateMetrics();
+    toast('Contato removido.');
+    goPage('lista');
+  }
+
+  // ── EXPORTAR ─────────────────────────────────────────────
+  function exportCSV() {
+    if (!contacts.length) { alert('Nenhum contato para exportar.'); return; }
+    const h = 'Nome,Papel,Telefone,Processo,Status\n';
+    const rows = contacts.map(c => `"${c.name}","${c.role}","${fmtPhone(c.phone)}","${c.process_number||''}","${STATUSES[c.status].label}"`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([h+rows], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'crm_juridico.csv';
+    a.click();
+  }
+
+  // ── INIT ─────────────────────────────────────────────────
+  loadContacts();
+</script>
+</body>
+</html>
